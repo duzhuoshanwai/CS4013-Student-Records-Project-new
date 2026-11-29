@@ -121,7 +121,7 @@ public class CSV_handler implements Storable {
             if (department.findFaculty(id) != null) {
                 throw invalidRow("faculty.csv", row, "duplicate faculty ID");
             }
-            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id, this));
+            department.addFaculty(new Faculty(required("faculty.csv", row, 1), id));
         }
     }
 

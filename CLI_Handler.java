@@ -6,12 +6,18 @@ import java.io.IOException;
  */
 public class CLI_Handler implements UserInterface{
     private Scanner scan;
+    private final Storable storable;
 
     /**
      * Constructor 
-     * Initialises the scanner
+     * Initialises the scanner and the persistence layer
+     * @param storable the persistence used when a grade changes
      */
-    public CLI_Handler() {
+    public CLI_Handler(Storable storable) {
+        if (storable == null) {
+            throw new IllegalArgumentException("Storable cannot be null.");
+        }
+        this.storable = storable;
         scan = new Scanner(System.in);
     }
 
@@ -70,9 +76,12 @@ public class CLI_Handler implements UserInterface{
                             continue;
                         }
                         try{
-                          faculty.setResult(chosenStudent, grade);  
+                          faculty.setResult(chosenStudent, grade);
+                          storable.update(chosenStudent, module);
                         } catch (IllegalArgumentException e){
                             System.out.println("Error recording result:" + e.getMessage());
+                        } catch (IOException e) {
+                            System.out.println("Error saving result to CSV:" + e.getMessage());
                         }
                     }
                 }

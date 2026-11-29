@@ -1,4 +1,3 @@
-import java.io.IOException;
 import java.util.ArrayList;
 
 /**
@@ -8,7 +7,6 @@ import java.util.ArrayList;
 public class Faculty extends Person {
     private Module module;
     private ArrayList<Student> students;
-    private final Storable storable;
 
     /**
      * Creates a faculty member with no module assigned.
@@ -16,12 +14,8 @@ public class Faculty extends Person {
      * @param name     the faculty member's name
      * @param personId the faculty member's unique identifier
      */
-    public Faculty(String name, String personId, Storable storable) {
+    public Faculty(String name, String personId) {
         super(name, personId);
-        if (storable == null) {
-            throw new IllegalArgumentException("Storable cannot be null.");
-        }
-        this.storable = storable;
         this.students = new ArrayList<>();
     }
 
@@ -64,15 +58,18 @@ public class Faculty extends Person {
      * module is implied by the faculty member, so only the student and the grade
      * are supplied.
      *
+     * <p>This method only changes the in-memory state. Persisting the new grade is
+     * the caller's responsibility (for example by calling
+     * {@link Storable#update(Student, Module)}).
+     *
      * @param student the student receiving the grade
      * @param grade   the grade to record
      * @throws IllegalStateException    if no module has been assigned
      * @throws IllegalArgumentException if the student or grade is null, or the
      *                                  student's programme does not include this
      *                                  module
-     * @throws IOException if the result cannot be persisted
      */
-    public void setResult(Student student, Grade grade) throws IOException {
+    public void setResult(Student student, Grade grade) {
         if (module == null) {
             throw new IllegalStateException("No module assigned to this faculty member.");
         }
@@ -88,7 +85,6 @@ public class Faculty extends Person {
         }
         student.receiveGrade(grade, module);
         addStudent(student);
-        storable.update(student, module);
     }
 
     private boolean isRegisteredForModule(Student student, Module module) {
